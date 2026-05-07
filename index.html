@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ClubTrack — Attendance Management</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-overlay"></div>
+
+  <!-- Top navigation: shown on all pages except landing -->
+  <header id="topNav" class="top-nav hidden">
+    <div class="nav-left">
+      <button class="icon-btn" data-action="back" title="Back">←</button>
+      <button class="icon-btn" data-action="home" title="Home">🏠</button>
+    </div>
+    <div class="brand">ClubTrack</div>
+    <div class="nav-right">
+      <span id="navUser" class="nav-user"></span>
+      <button id="logoutBtn" class="icon-btn hidden" title="Logout">⎋</button>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <!-- ============== PAGE TEMPLATES ============== -->
+
+  <template id="tpl-landing">
+    <section class="page center">
+      <div class="hero glass">
+        <h1 class="title">ClubTrack</h1>
+        <p class="subtitle">Modern attendance management for clubs &amp; events</p>
+        <div class="hero-actions">
+          <button class="btn primary" data-go="login">Login</button>
+          <button class="btn ghost" data-go="signup">Sign Up</button>
+        </div>
+      </div>
+    </section>
+  </template>
+
+  <template id="tpl-login">
+    <section class="page center">
+      <form class="card glass form" id="loginForm">
+        <h2>Welcome back</h2>
+        <label>Email
+          <input type="email" name="email" required autocomplete="email" />
+        </label>
+        <label>Password
+          <div class="pwd">
+            <input type="password" name="password" required autocomplete="current-password" />
+            <button type="button" class="eye" data-toggle-pwd>👁</button>
+          </div>
+        </label>
+        <button class="btn primary" type="submit">Login</button>
+        <div class="row-between">
+          <button type="button" class="link" data-go="forgot">Forgot password?</button>
+          <button type="button" class="link" data-go="signup">Create account</button>
+        </div>
+      </form>
+    </section>
+  </template>
+
+  <template id="tpl-signup">
+    <section class="page center">
+      <form class="card glass form" id="signupForm">
+        <h2>Create account</h2>
+        <label>Name <input name="name" required /></label>
+        <div class="grid-2">
+          <label>USN <input name="usn" required /></label>
+          <label>Department <input name="department" required /></label>
+        </div>
+        <label>Email <input type="email" name="email" required /></label>
+        <label>Password
+          <div class="pwd">
+            <input type="password" name="password" required minlength="6" />
+            <button type="button" class="eye" data-toggle-pwd>👁</button>
+          </div>
+        </label>
+        <label>Role
+          <select name="role" required>
+            <option value="User">User</option>
+            <option value="Admin">Admin</option>
+          </select>
+        </label>
+        <button class="btn primary" type="submit">Sign Up</button>
+        <div class="row-between">
+          <button type="button" class="link" data-go="login">Already have an account?</button>
+        </div>
+      </form>
+    </section>
+  </template>
+
+  <template id="tpl-forgot">
+    <section class="page center">
+      <form class="card glass form" id="forgotForm">
+        <h2>Forgot Password</h2>
+        <p class="muted">Enter your registered email to retrieve your password.</p>
+        <label>Email <input type="email" name="email" required /></label>
+        <button class="btn primary" type="submit">Retrieve Password</button>
+      </form>
+    </section>
+  </template>
+
+  <template id="tpl-admin-dashboard">
+    <section class="page">
+      <h2 class="page-title">Admin Dashboard</h2>
+      <p class="muted">Welcome, <span data-bind="name"></span> · <span data-bind="email"></span></p>
+      <div class="grid-cards">
+        <button class="card glass action" data-go="create-session">
+          <span class="emoji">📅</span><span>Create Session</span>
+        </button>
+        <button class="card glass action" data-go="mark-attendance">
+          <span class="emoji">✅</span><span>Mark Attendance</span>
+        </button>
+        <button class="card glass action" data-go="records">
+          <span class="emoji">📊</span><span>View Records</span>
+        </button>
+        <button class="card glass action" data-go="profile">
+          <span class="emoji">👤</span><span>My Profile</span>
+        </button>
+      </div>
+    </section>
+  </template>
+
+  <template id="tpl-user-dashboard">
+    <section class="page">
+      <h2 class="page-title">User Dashboard</h2>
+      <p class="muted">Welcome, <span data-bind="name"></span> · <span data-bind="email"></span></p>
+      <div class="grid-cards">
+        <button class="card glass action" data-go="profile">
+          <span class="emoji">👤</span><span>My Profile</span>
+        </button>
+        <button class="card glass action" data-go="records">
+          <span class="emoji">📊</span><span>View Records</span>
+        </button>
+      </div>
+    </section>
+  </template>
+
+  <template id="tpl-profile">
+    <section class="page">
+      <h2 class="page-title">My Profile</h2>
+      <form class="card glass form wide" id="profileForm">
+        <label>Name <input name="name" required /></label>
+        <div class="grid-2">
+          <label>USN <input name="usn" required /></label>
+          <label>Department <input name="department" required /></label>
+        </div>
+        <label>Email <input type="email" name="email" required /></label>
+        <label>Password
+          <div class="pwd">
+            <input type="password" name="password" required minlength="6" />
+            <button type="button" class="eye" data-toggle-pwd>👁</button>
+          </div>
+        </label>
+        <label>Role <input name="role" readonly /></label>
+        <button class="btn primary" type="submit">Save Changes</button>
+      </form>
+    </section>
+  </template>
+
+  <template id="tpl-create-session">
+    <section class="page">
+      <h2 class="page-title">Create Session</h2>
+      <form class="card glass form wide" id="sessionForm">
+        <label>Session Name <input name="name" required /></label>
+        <div class="grid-2">
+          <label>Date <input type="date" name="date" required /></label>
+          <label>Time <input type="time" name="time" required /></label>
+        </div>
+        <label>Venue <input name="venue" required /></label>
+        <div class="grid-2">
+          <label>Hosted By <input name="hostedBy" required /></label>
+          <label>Resource Person Name <input name="resourcePerson" required /></label>
+        </div>
+        <label>Session Summary <textarea name="summary" rows="3" required></textarea></label>
+        <div class="grid-2">
+          <label>Number of volunteers
+            <input type="number" min="0" name="volunteerCount" value="0" required />
+          </label>
+          <label>Volunteer names
+            <input name="volunteerNames" placeholder="comma separated" />
+          </label>
+        </div>
+        <button class="btn primary" type="submit">Save Session</button>
+      </form>
+
+      <h3 class="page-title small">Existing Sessions</h3>
+      <div id="sessionsList" class="list"></div>
+    </section>
+  </template>
+
+  <template id="tpl-mark-attendance">
+    <section class="page">
+      <h2 class="page-title">Mark Attendance</h2>
+      <form class="card glass form wide" id="attendanceForm">
+        <label>Session
+          <select name="sessionId" required id="sessionSelect">
+            <option value="">-- Select Session --</option>
+          </select>
+        </label>
+
+        <div id="sessionInfo" class="session-info hidden">
+          <div><strong>Venue:</strong> <span data-field="venue"></span></div>
+          <div><strong>Hosted By:</strong> <span data-field="hostedBy"></span></div>
+          <div><strong>Resource Person:</strong> <span data-field="resourcePerson"></span></div>
+          <div><strong>Summary:</strong> <span data-field="summary"></span></div>
+          <div><strong>Number of volunteers:</strong> <span data-field="volunteerCount"></span></div>
+          <div><strong>Volunteer names:</strong> <span data-field="volunteerNames"></span></div>
+        </div>
+
+        <label>Student USN
+          <input name="usn" id="usnInput" list="usnList" autocomplete="off" placeholder="Type or select USN" required />
+          <datalist id="usnList"></datalist>
+        </label>
+
+        <div id="studentInfo" class="session-info hidden">
+          <div><strong>Name:</strong> <span data-field="studentName"></span></div>
+          <div><strong>Department:</strong> <span data-field="department"></span></div>
+          <div><strong>Email:</strong> <span data-field="email"></span></div>
+        </div>
+
+        <label>Status
+          <select name="status" required>
+            <option value="Present">Present</option>
+            <option value="Absent">Absent</option>
+          </select>
+        </label>
+
+        <button class="btn primary" type="submit">Save Attendance</button>
+      </form>
+    </section>
+  </template>
+
+  <template id="tpl-records">
+    <section class="page">
+      <h2 class="page-title">Attendance Records</h2>
+      <div id="recordsList" class="list"></div>
+    </section>
+  </template>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
